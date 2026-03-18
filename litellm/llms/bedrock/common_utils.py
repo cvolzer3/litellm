@@ -648,6 +648,13 @@ class BedrockModelInfo(BaseLLMModelInfo):
             or alt_model in litellm.bedrock_converse_models
         ):
             return "converse"
+
+        # Fallback: route known model families to converse by substring.
+        # This handles user-friendly names like "claude-sonnet-4-5" that aren't
+        # in the static converse models set but should still use the Converse API.
+        if "claude-" in base_model:
+            return "converse"
+
         return "invoke"
 
     @staticmethod

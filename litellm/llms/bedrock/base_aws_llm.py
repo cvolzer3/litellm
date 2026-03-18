@@ -343,6 +343,12 @@ class BaseAWSLLM:
         for provider in get_args(BEDROCK_INVOKE_PROVIDERS_LITERAL):
             if provider in model:
                 return provider
+
+        # Bare Claude model names (e.g. "claude-sonnet-4-5") don't contain
+        # "anthropic" but should still be recognized as Anthropic models.
+        if "claude-" in model:
+            return cast(BEDROCK_INVOKE_PROVIDERS_LITERAL, "anthropic")
+
         return None
 
     @staticmethod

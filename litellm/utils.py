@@ -5594,6 +5594,28 @@ def _get_model_info_helper(  # noqa: PLR0915
                     ):
                         _model_info = None
 
+            # Bedrock fallback: bare model names (e.g. "claude-sonnet-4-6")
+            # may exist in the cost map under their provider-prefixed form
+            # (e.g. "anthropic.claude-sonnet-4-6" with litellm_provider "bedrock_converse").
+            if (
+                _model_info is None
+                and custom_llm_provider
+                and custom_llm_provider.startswith("bedrock")
+            ):
+                for _prefix in ("anthropic", "meta", "amazon", "mistral", "cohere", "ai21"):
+                    _prefixed_key = _get_model_cost_key(f"{_prefix}.{split_model}")
+                    if _prefixed_key is not None:
+                        _model_info = _get_model_info_from_model_cost(
+                            key=cast(str, _prefixed_key)
+                        )
+                        if _check_provider_match(
+                            model_info=_model_info,
+                            custom_llm_provider=custom_llm_provider,
+                        ):
+                            key = _prefixed_key
+                            break
+                        _model_info = None
+
             if _model_info is None or key is None:
                 raise ValueError(
                     "This model isn't mapped yet. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
